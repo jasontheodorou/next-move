@@ -4,17 +4,17 @@
 #   2. the website on Vercel: password gate, data access, ChatGPT connector
 #   3. prints the website address and Bosola's ChatGPT connector address
 #
+# The easy way, from anywhere on ai-main:
+#   curl -fsSL https://raw.githubusercontent.com/jasontheodorou/next-move/main/deploy/bootstrap.sh | GITHUB_TOKEN=... VERCEL_TOKEN=... bash
+#
 # Needs two tokens made in a browser on any device (phone or laptop):
 #   GITHUB_TOKEN   https://github.com/settings/personal-access-tokens/new
 #                  Owner jasontheodorou · Only select repositories: next-move-data
 #                  Permissions: Contents and Pull requests, Read and write
 #   VERCEL_TOKEN   https://vercel.com/account/tokens  (scope: your account)
-# and a password for the website (SITE_PASSWORD).
-#
-# Run it either way:
-#   GITHUB_TOKEN=... VERCEL_TOKEN=... SITE_PASSWORD='...' deploy/setup.sh
-#   deploy/setup.sh            (in a real terminal it asks for anything missing)
-# Optional: ADZUNA_APP_ID=... ADZUNA_APP_KEY=...
+# The website password is made up for you and printed at the end (or set
+# your own with SITE_PASSWORD='...'). Optional: ADZUNA_APP_ID=... ADZUNA_APP_KEY=...
+# In a real terminal it asks for any token that's missing.
 #
 # Safe to run again. Website settings are kept in ~/next-move-runtime/site.env
 # (mode 600). Flags: --website-only, --engine-only
@@ -50,6 +50,14 @@ token_works() {
   [ -n "$perm" ]
 }
 
+# An easy-to-type password: three short words and two digits, e.g. "maple-river-stone-42".
+make_password() {
+  local words=(amber apple arrow aspen birch bloom brook cedar cloud coral daisy delta ember fable fern frost glade grove harbor hazel iris ivy jade lark lemon lily linen maple meadow mint moss north oak ocean olive orchid pearl pine plum quartz rain reed river robin rose sage sand shell silver sky slate snow spruce star stone summer sun swan thistle tide tulip velvet willow wren)
+  local n=${#words[@]} out=""
+  for _ in 1 2 3; do out="$out${words[$(( $(od -An -N2 -tu2 /dev/urandom | tr -d ' ') % n ))]}-"; done
+  printf '%s%02d' "$out" $(( $(od -An -N1 -tu1 /dev/urandom | tr -d ' ') % 100 ))
+}
+
 engine() {
   say "The search engine (this machine)"
   local token
@@ -77,11 +85,12 @@ website() {
   hash=$(saved GATE_HASH)
   if [ -n "${SITE_PASSWORD:-}" ] || [ -z "$hash" ]; then
     local pw="${SITE_PASSWORD:-}"
-    [ -n "$pw" ] || pw=$(value SITE_PASSWORD "Choose the website password Bosola will type (8+ characters)")
+    [ -n "$pw" ] || pw=$(make_password)
     [ ${#pw} -ge 8 ] || die "The website password needs at least 8 characters (SITE_PASSWORD)."
     hash=$(cd "$CODE" && node scripts/gate-hash.mjs "$pw")
     save GATE_HASH "$hash"
-    ok "website password set (only a hash is kept)"
+    save SITE_PASSWORD "$pw"
+    ok "website password set"
   else ok "keeping the existing website password"; fi
 
   mcp=$(saved MCP_KEY)
@@ -121,8 +130,9 @@ website() {
 }
 
 summary() {
-  say "All set. The website, and Bosola's ChatGPT connector (keep that one private):"
+  say "All set. Give these to Bosola (keep the password and connector private):"
   printf '\n  Website:            %s\n' "$(saved SITE)"
+  printf '  Password:           %s\n' "$(saved SITE_PASSWORD || true)"
   printf '  ChatGPT connector:  %s/api/mcp/%s\n\n' "$(saved SITE)" "$(saved MCP_KEY)"
   note "In Bosola's ChatGPT: Settings → Apps → Advanced settings → Developer mode on → Create."
   note "Name: Next Move · URL: the connector address · Authentication: No authentication · tick I trust this application."

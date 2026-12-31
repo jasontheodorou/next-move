@@ -44,10 +44,11 @@ JobOps (finds and scores roles) ──► bridge ──► GitHub: next-move-dat
 ## Common requests
 
 **"Install Next Move"** (the search engine here plus the website on Vercel):
-1. `git clone https://github.com/jasontheodorou/next-move ~/next-move && cd ~/next-move`
-2. `GITHUB_TOKEN=<token> VERCEL_TOKEN=<token> SITE_PASSWORD='<password>' deploy/setup.sh` (add `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` if you have them).
-3. Fix any ✗ from the top down.
-4. Report the two addresses it prints at the end. `deploy/setup.sh --show` prints them again.
+1. `curl -fsSL https://raw.githubusercontent.com/jasontheodorou/next-move/main/deploy/bootstrap.sh | GITHUB_TOKEN=<token> VERCEL_TOKEN=<token> bash`. It clones into `~/next-move` and runs `deploy/setup.sh`. Add `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` if you have them. Add `SITE_PASSWORD='…'` to choose the password instead of generating one.
+2. Fix any ✗ from the top down.
+3. Report what it prints at the end: the website, the password and the ChatGPT connector. `deploy/setup.sh --show` prints them again.
+
+**"Add my Adzuna key."** `ADZUNA_APP_ID=… ADZUNA_APP_KEY=… deploy/setup.sh --engine-only`
 
 To redo only one half: `deploy/setup.sh --engine-only` or `--website-only`. Website settings are kept in `~/next-move-runtime/site.env` (mode 600).
 

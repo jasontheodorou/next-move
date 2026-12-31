@@ -64,14 +64,13 @@ Make two tokens in a browser on any device:
 - **GitHub:** https://github.com/settings/personal-access-tokens/new. Set the owner to jasontheodorou, choose "Only select repositories" → next-move-data, and set Contents and Pull requests to read and write.
 - **Vercel:** https://vercel.com/account/tokens
 
-Then on ai-main:
+Then on ai-main, one line:
 
 ```
-git clone https://github.com/jasontheodorou/next-move ~/next-move && cd ~/next-move
-GITHUB_TOKEN=... VERCEL_TOKEN=... SITE_PASSWORD='...' deploy/setup.sh
+curl -fsSL https://raw.githubusercontent.com/jasontheodorou/next-move/main/deploy/bootstrap.sh | GITHUB_TOKEN=... VERCEL_TOKEN=... bash
 ```
 
-It installs the search engine (no sudo, no Docker), deploys the website with its password and ChatGPT connector, checks both, and prints the website and connector addresses. `deploy/doctor.sh` checks everything afterwards. `deploy/update.sh` keeps both up to date.
+It fetches the code into `~/next-move`, installs the search engine (no sudo, no Docker), and deploys the website with its password gate and ChatGPT connector. It checks both, then prints the website address, a generated password, and the ChatGPT connector address. `deploy/doctor.sh` checks everything afterwards. `deploy/update.sh` keeps both up to date.
 
 ## Tests
 
