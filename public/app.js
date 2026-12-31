@@ -153,7 +153,7 @@ $('#connect-open').addEventListener('click', async () => {
   try {
     const res = await fetch('api/connect', { cache: 'no-store' });
     const body = await res.json();
-    box.textContent = body.url || body.error;
+    box.textContent = body.instructions || body.error;
   } catch { box.textContent = 'Couldn’t load the address. Try again.'; }
 });
 $('#connect-copy').addEventListener('click', async () => {

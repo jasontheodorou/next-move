@@ -106,3 +106,41 @@ test('search now leaves a command file', async () => {
   await createTools(store).call('search_now');
   assert.ok(Object.keys(store.files).some(p => /^commands\/.+search-now\.json$/.test(p)));
 });
+
+import { planActions, briefing, runPlan } from '../../lib/actions.mjs';
+
+test('action links become plain-English steps, and catch typos', () => {
+  const store = fixture();
+  const roles = Object.entries(store.files).filter(([p]) => p.startsWith('jobs/')).map(([p, t]) => parseRole(t, p.slice(5, -3)));
+  const prefs = JSON.parse(store.files['preferences.json']);
+  const { steps, problems } = planActions({
+    shortlist: 'monzo-head-of-social-aaa111', discard: 'wise,spotify', min_salary: '£80k',
+    exclude_company: 'Agency Ltd', watch: 'Notion', search: 'now',
+  }, { roles, preferences: prefs });
+  assert.deepEqual(steps.map(s => s.tool), ['update_roles', 'update_roles', 'update_preferences', 'update_watchlist', 'search_now']);
+  assert.match(steps[0].line, /Shortlist: Monzo, Head of Social/);
+  assert.match(steps[2].line, /minimum salary £80,000/);
+  assert.equal(steps[2].args.changes.permanent_min_salary, 80000);
+  assert.match(problems.join(), /spotify/);
+  const move = planActions({ move: 'lush', to: 'applied', next_step: 'Call with Priya', next_date: '2027-01-05', note: 'Sent CV' }, { roles, preferences: prefs });
+  assert.match(move.steps[0].line, /Lush, Social Media Manager: move to applied, next step: Call with Priya on 2027-01-05, note/);
+  assert.match(planActions({ move: 'lush', to: 'maybe' }, { roles, preferences: prefs }).problems[0], /isn’t a stage/);
+});
+
+test('confirming an action link changes the files', async () => {
+  const store = fixture();
+  const roles = Object.entries(store.files).filter(([p]) => p.startsWith('jobs/')).map(([p, t]) => parseRole(t, p.slice(5, -3)));
+  const { steps } = planActions({ discard: 'wise', min_salary: '85000' }, { roles, preferences: JSON.parse(store.files['preferences.json']) });
+  const results = await runPlan(store, steps);
+  assert.ok(results.every(r => r.ok));
+  assert.equal(parseRole(store.files['jobs/wise-social-lead-bbb222.md'], 'x').stage, 'passed');
+  assert.equal(JSON.parse(store.files['preferences.json']).permanent_min_salary, 85000);
+});
+
+test('the briefing gives ChatGPT data and the link format', async () => {
+  const text = await briefing(fixture(), { site: 'https://nm.example', key: 'k1' });
+  assert.match(text, /Monzo, Head of Social/);
+  assert.match(text, /ref: monzo-head-of-social-aaa111/);
+  assert.match(text, /https:\/\/nm\.example\/api\/do\/k1\?/);
+  assert.match(text, /Minimum salary £70,000/);
+});

@@ -27,7 +27,8 @@ Ollama (Qwen3) scores                                             ◄─  ChatGP
 |---|---|
 | `public/` | The website (plain HTML, CSS and JavaScript) |
 | `api/` | Vercel functions: read data, save a decision, ask for a search, check the password |
-| `api/mcp/[key].js`, `lib/mcp-tools.mjs` | The ChatGPT connector: plain-English reading and changes, all saved to GitHub |
+| `api/brief/[key].js`, `api/do/[key].js`, `lib/actions.mjs` | ChatGPT Plus access: a private briefing page ChatGPT reads, and tap-to-confirm action links it gives her |
+| `api/mcp/[key].js`, `lib/mcp-tools.mjs` | A full ChatGPT connector, for plans with Developer mode (Business and Enterprise) |
 | `middleware.js`, `lib/gate.mjs` | The password gate on every page and API route |
 | `lib/` | Role file format, shared by the website and the bridge |
 | `backend/` | The bridge and Ollama proxy that run on ai-main |

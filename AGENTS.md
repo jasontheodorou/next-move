@@ -22,7 +22,8 @@ JobOps (finds and scores roles) ──► bridge ──► GitHub: next-move-dat
   - Writes the 07:30 report.
   - It also runs the **Ollama proxy** on **127.0.0.1:11435**, which switches Qwen3's thinking off for JobOps.
 - **Ollama** is the existing system service on 127.0.0.1:11434. Next Move never changes its configuration. It uses the alias `nextmove-qwen3` (from `deploy/Modelfile`).
-- **ChatGPT** uses a connector served by the Vercel site (`api/mcp/[key].js`). It reads and writes `next-move-data` exactly as the website does, and never touches ai-main.
+- **ChatGPT (Plus)** reads a private briefing page (`/api/brief/<MCP_KEY>`). For changes it gives Bosola action links (`/api/do/<MCP_KEY>?…`); she taps one and confirms, and nothing changes on a plain visit. Plans with Developer mode can use the full connector (`api/mcp/[key].js`) instead.
+- **ChatGPT** in general uses routes served by the Vercel site. It reads and writes `next-move-data` exactly as the website does, and never touches ai-main.
 - **GitHub `next-move-data`** is the shared record. The bridge owns the machine fields in role files. People own `stage`, dates, `next_step`, `contact` and notes. See that repo's `AGENTS.md`.
 - **Nothing listens beyond 127.0.0.1.** `backend/bind-loopback.cjs` keeps JobOps on loopback, and `doctor.sh` checks this.
 
