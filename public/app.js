@@ -142,6 +142,25 @@ function openSheet(job) {
   sheet.showModal();
 }
 
+// ---------- connect ChatGPT ----------
+
+const connect = $('#connect');
+$('#connect-close').addEventListener('click', () => connect.close());
+connect.addEventListener('click', e => { if (e.target === connect) connect.close(); });
+$('#connect-open').addEventListener('click', async () => {
+  connect.showModal();
+  const box = $('#connect-url');
+  try {
+    const res = await fetch('api/connect', { cache: 'no-store' });
+    const body = await res.json();
+    box.textContent = body.url || body.error;
+  } catch { box.textContent = 'Couldn’t load the address. Try again.'; }
+});
+$('#connect-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#connect-url').textContent); toast('Copied. Paste it into ChatGPT.'); }
+  catch { toast('Select the address and copy it.'); }
+});
+
 // ---------- pruning the pipeline ----------
 
 // A decision waits in this browser until the site has rebuilt with it,

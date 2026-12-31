@@ -61,7 +61,7 @@ The quick way: `deploy/setup.sh` on ai-main sets up the website as well as the s
 
 Make two tokens in a browser on any device:
 
-- **GitHub:** https://github.com/settings/personal-access-tokens/new. Set the owner to jasontheodorou, choose "Only select repositories" → next-move-data, and set Contents and Pull requests to read and write.
+- **GitHub:** [this pre-filled link](https://github.com/settings/personal-access-tokens/new?name=next-move&description=Next%20Move&target_name=jasontheodorou&expires_in=none&contents=write&pull_requests=write). Choose "Only select repositories" → next-move-data, then Generate.
 - **Vercel:** https://vercel.com/account/tokens
 
 Then on ai-main, one line:
@@ -70,7 +70,7 @@ Then on ai-main, one line:
 curl -fsSL https://raw.githubusercontent.com/jasontheodorou/next-move/main/deploy/bootstrap.sh | GITHUB_TOKEN=... VERCEL_TOKEN=... bash
 ```
 
-It fetches the code into `~/next-move`, installs the search engine (no sudo, no Docker), and deploys the website with its password gate and ChatGPT connector. It checks both, then prints the website address, a generated password, and the ChatGPT connector address. `deploy/doctor.sh` checks everything afterwards. `deploy/update.sh` keeps both up to date.
+It fetches the code into `~/next-move`, installs the search engine (no sudo, no Docker), and deploys the website with its password gate and ChatGPT connector. It checks both, then prints the website address and a generated password. That's all Bosola needs: the site's **Connect ChatGPT** link (top right) shows her the ChatGPT steps and her private connector address. `deploy/doctor.sh` checks everything afterwards. `deploy/update.sh` keeps both up to date.
 
 ## Tests
 

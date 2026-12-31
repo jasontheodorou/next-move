@@ -8,9 +8,8 @@
 #   curl -fsSL https://raw.githubusercontent.com/jasontheodorou/next-move/main/deploy/bootstrap.sh | GITHUB_TOKEN=... VERCEL_TOKEN=... bash
 #
 # Needs two tokens made in a browser on any device (phone or laptop):
-#   GITHUB_TOKEN   https://github.com/settings/personal-access-tokens/new
-#                  Owner jasontheodorou · Only select repositories: next-move-data
-#                  Permissions: Contents and Pull requests, Read and write
+#   GITHUB_TOKEN   https://github.com/settings/personal-access-tokens/new?name=next-move&description=Next%20Move&target_name=jasontheodorou&expires_in=none&contents=write&pull_requests=write
+#                  (pre-filled: just choose "Only select repositories" → next-move-data)
 #   VERCEL_TOKEN   https://vercel.com/account/tokens  (scope: your account)
 # The website password is made up for you and printed at the end (or set
 # your own with SITE_PASSWORD='...'). Optional: ADZUNA_APP_ID=... ADZUNA_APP_KEY=...
@@ -130,12 +129,11 @@ website() {
 }
 
 summary() {
-  say "All set. Give these to Bosola (keep the password and connector private):"
-  printf '\n  Website:            %s\n' "$(saved SITE)"
-  printf '  Password:           %s\n' "$(saved SITE_PASSWORD || true)"
-  printf '  ChatGPT connector:  %s/api/mcp/%s\n\n' "$(saved SITE)" "$(saved MCP_KEY)"
-  note "In Bosola's ChatGPT: Settings → Apps → Advanced settings → Developer mode on → Create."
-  note "Name: Next Move · URL: the connector address · Authentication: No authentication · tick I trust this application."
+  say "All set. Give Bosola these two things:"
+  printf '\n  Website:   %s\n' "$(saved SITE)"
+  printf '  Password:  %s\n\n' "$(saved SITE_PASSWORD || true)"
+  note "To use ChatGPT, she opens the site and clicks Connect ChatGPT (top right): it shows the steps and her private address."
+  note "(For reference, the connector is $(saved SITE)/api/mcp/$(saved MCP_KEY))"
   note "Show these again any time with: deploy/setup.sh --show"
 }
 

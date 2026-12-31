@@ -23,6 +23,7 @@
         </ul>
       </nav>
       <a class="brand" href="#leads" aria-label="Next move, leads">Next move</a>
+      <button type="button" class="nav__connect" id="connect-open">Connect ChatGPT</button>
     </div>
   </header>
 
@@ -94,6 +95,26 @@
       <p class="sheet__next" id="sheet-next" hidden></p>
       <dl class="facts" id="sheet-facts"></dl>
       <div class="sheet__actions" id="sheet-actions"></div>
+    </dialog>
+
+    <!-- How to connect ChatGPT, with the private connector address. -->
+    <dialog class="sheet connect" id="connect" aria-labelledby="connect-title">
+      <button type="button" class="sheet__close" id="connect-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none"
+             stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <h2 class="sheet__title" id="connect-title">Run Next Move from ChatGPT</h2>
+      <p class="connect__lead">Connect once, then just ask: “What are my best roles today?”, “Shortlist Monzo”, “Raise my minimum to £80k”.</p>
+      <ol class="connect__steps">
+        <li>In ChatGPT, open <b>Settings → Apps → Advanced settings</b> and switch on <b>Developer mode</b>.</li>
+        <li>Back in <b>Apps</b>, choose <b>Create</b>. Name it <b>Next Move</b>, paste the address below, set <b>Authentication</b> to <b>No authentication</b>, tick <b>I trust this application</b>, then <b>Create</b>.</li>
+        <li>In a chat, open <b>+</b> → <b>Developer mode</b> and turn on <b>Next Move</b>.</li>
+      </ol>
+      <div class="connect__url">
+        <code id="connect-url">Getting your address</code>
+        <button type="button" class="btn" id="connect-copy">Copy</button>
+      </div>
+      <p class="connect__note">Keep this address private: it works like a password.</p>
     </dialog>
 
     <!-- After Convert or Discard: a few seconds to change your mind. -->

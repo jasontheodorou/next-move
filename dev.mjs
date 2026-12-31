@@ -64,6 +64,7 @@ createServer(async (req, res) => {
   if (url.pathname === '/api/data') return data(res);
   if (url.pathname === '/api/prospect' && req.method === 'POST') return prospect(req, res);
   if (url.pathname === '/api/command' && req.method === 'POST') return command(req, res);
+  if (url.pathname === '/api/connect') return send(res, 200, { url: `http://localhost:${port}/api/mcp/local-preview-key` });
   const path = url.pathname === '/' ? 'index.html' : url.pathname === '/gate' ? 'gate.html' : url.pathname;
   const file = normalize(join(pub, path));
   if (!file.startsWith(pub)) { res.writeHead(403).end(); return; }
