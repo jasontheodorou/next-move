@@ -49,5 +49,12 @@ if grep -qE '^(backend|lib|deploy/systemd)/' <<< "$changed"; then
   ok "bridge restarted"
 fi
 
+if grep -qE '^(public|api|lib)/|^(middleware\.js|vercel\.json|package\.json)$' <<< "$changed"; then
+  if [ -n "$(env_value "$RUNTIME/site.env" VERCEL_TOKEN)" ]; then
+    say "Website changed: redeploying"
+    "$CODE/deploy/setup.sh" --website-only >/dev/null && ok "website redeployed"
+  else note "Website files changed, but no Vercel token is saved; run deploy/setup.sh --website-only"; fi
+fi
+
 sleep 5
 "$CODE/deploy/doctor.sh"

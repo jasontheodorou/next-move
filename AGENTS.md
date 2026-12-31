@@ -32,6 +32,7 @@ JobOps (finds and scores roles) ──► bridge ──► GitHub: next-move-dat
 |---|---|
 | `~/next-move` | This repository (code only, no data) |
 | `~/next-move-runtime/.env` | Bridge settings and the GitHub token (mode 600) |
+| `~/next-move-runtime/site.env` | Website settings: Vercel token, password hash, ChatGPT connector key, site address (mode 600) |
 | `~/next-move-runtime/jobops.env` | JobOps' `JWT_SECRET` and Adzuna key (mode 600) |
 | `~/next-move-runtime/jobops/` | JobOps source at the pinned tag |
 | `~/next-move-runtime/jobops-data/` | JobOps' SQLite database and its own backups |
@@ -42,10 +43,13 @@ JobOps (finds and scores roles) ──► bridge ──► GitHub: next-move-dat
 
 ## Common requests
 
-**"Install Next Move."**
+**"Install Next Move"** (the search engine here plus the website on Vercel):
 1. `git clone https://github.com/jasontheodorou/next-move ~/next-move && cd ~/next-move`
-2. `GITHUB_TOKEN=<token> ADZUNA_APP_ID=<id> ADZUNA_APP_KEY=<key> deploy/install.sh` (the Adzuna values are optional).
-3. Read the doctor output at the end and fix any ✗ from the top down.
+2. `GITHUB_TOKEN=<token> VERCEL_TOKEN=<token> SITE_PASSWORD='<password>' deploy/setup.sh` (add `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` if you have them).
+3. Fix any ✗ from the top down.
+4. Report the two addresses it prints at the end. `deploy/setup.sh --show` prints them again.
+
+To redo only one half: `deploy/setup.sh --engine-only` or `--website-only`. Website settings are kept in `~/next-move-runtime/site.env` (mode 600).
 
 The install needs no sudo. If it stops because something system-level is missing (for example `linger`), tell Jay the exact command it printed.
 

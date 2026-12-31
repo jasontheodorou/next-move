@@ -45,7 +45,7 @@ Then open http://localhost:3017. It uses the made-up roles in `examples/`. To pr
 
 ## Putting the website online (Vercel)
 
-The quick way: run `scripts/setup.sh` in a Terminal on your Mac. It sets the password, makes the keys, walks you through the two GitHub tokens, configures and deploys Vercel, and prints the ChatGPT connector address and the OpenCode prompt for ai-main. To do it by hand instead:
+The quick way: `deploy/setup.sh` on ai-main sets up the website as well as the search engine (see "Setting everything up" below). To do the website by hand instead:
 
 1. Import this repository in Vercel. It needs no build step.
 2. Add these environment variables:
@@ -57,16 +57,21 @@ The quick way: run `scripts/setup.sh` in a Terminal on your Mac. It sets the pas
 3. Deploy, then open the site and enter the password.
 4. The ChatGPT connector's address is `https://<your site>/api/mcp/<MCP_KEY>`. In ChatGPT, open Settings → Apps → Advanced, switch on Developer mode, then Create an app with that URL and "No authentication". GUIDE.md in next-move-data walks Bosola through it.
 
-## Installing the search engine (ai-main)
+## Setting everything up (from ai-main)
 
-See `AGENTS.md`. In short:
+Make two tokens in a browser on any device:
+
+- **GitHub:** https://github.com/settings/personal-access-tokens/new. Set the owner to jasontheodorou, choose "Only select repositories" → next-move-data, and set Contents and Pull requests to read and write.
+- **Vercel:** https://vercel.com/account/tokens
+
+Then on ai-main:
 
 ```
 git clone https://github.com/jasontheodorou/next-move ~/next-move && cd ~/next-move
-GITHUB_TOKEN=... deploy/install.sh
+GITHUB_TOKEN=... VERCEL_TOKEN=... SITE_PASSWORD='...' deploy/setup.sh
 ```
 
-It needs no sudo and no Docker. `deploy/doctor.sh` checks everything afterwards.
+It installs the search engine (no sudo, no Docker), deploys the website with its password and ChatGPT connector, checks both, and prints the website and connector addresses. `deploy/doctor.sh` checks everything afterwards. `deploy/update.sh` keeps both up to date.
 
 ## Tests
 
