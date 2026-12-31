@@ -10,6 +10,8 @@ const OPEN = ['/gate', '/gate.html', '/api/gate', '/favicon.ico'];
 export default async function middleware(request) {
   const url = new URL(request.url);
   if (OPEN.includes(url.pathname)) return;
+  // The ChatGPT connector has its own long key in the address (api/mcp/[key].js).
+  if (url.pathname.startsWith('/api/mcp/')) return;
   if (await cookieIsValid(readCookie(request.headers.get('cookie'), COOKIE))) return;
   if (url.pathname.startsWith('/api/')) {
     return new Response(JSON.stringify({ error: 'Sign in first.' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
