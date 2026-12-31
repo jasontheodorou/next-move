@@ -1,0 +1,8 @@
+# Next Move: nightly backup of JobOps' data and the settings files.
+[Unit]
+Description=Next Move: backup
+
+[Service]
+Type=oneshot
+Environment=PATH=@NODE_DIR@:/usr/local/bin:/usr/bin:/bin
+ExecStart=@CODE@/deploy/backup.sh

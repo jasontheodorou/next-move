@@ -1,0 +1,20 @@
+# Next Move: the bridge between JobOps and the GitHub data repo, plus the
+# Ollama proxy. Installed by deploy/install.sh, which fills in the @...@ paths.
+[Unit]
+Description=Next Move: bridge (JobOps <-> GitHub) and Ollama proxy
+After=network-online.target nextmove-jobops.service
+Wants=nextmove-jobops.service
+StartLimitIntervalSec=600
+StartLimitBurst=10
+
+[Service]
+Type=simple
+WorkingDirectory=@CODE@
+Environment=PATH=@NODE_DIR@:/usr/local/bin:/usr/bin:/bin
+Environment=NEXT_MOVE_RUNTIME=@RUNTIME@
+ExecStart=@NODE_DIR@/node backend/main.mjs
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=default.target

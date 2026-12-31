@@ -1,11 +1,14 @@
-// Next move: a calm view of the job search repo. Everything comes from data.json,
-// which build.mjs makes from jobs/ and server/. The only thing
-// the site changes is a prospect's stage: Convert to lead, or Discard.
+// Next move: a calm view of the job search. Everything comes from api/data,
+// which reads the private data repo live; the page checks again every 30
+// seconds. The site changes a pipeline role's stage (Convert to lead,
+// Discard) and can ask the server to search now.
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
 const NAME = 'Next move';
 const TABS = ['leads', 'applications', 'pipeline'];
+const REFRESH_MS = 30 * 1000;
+const OFFLINE_MINUTES = 30;   // the bridge checks in at least every 15
 const LIVE = ['applied', 'talking', 'interviewing', 'offer'];
 const LANE_EMPTY = { offer: 'Your offer lands here.' };
 
@@ -114,8 +117,11 @@ function openSheet(job) {
   }
 
   const facts = [
-    ['Likely salary', job.salary],
+    ['Salary', job.salary || (job.salary_status === 'not stated' ? 'Not stated in the advert' : '')],
     ['Where', job.location],
+    ['Type', job.employment_type],
+    ['Fit', job.score && [`${job.score} out of 100`, job.fit].filter(Boolean).join('. '), true],
+    ['Found on', job.source],
     ['Contact', job.contact],
     ['Applied', longDay(job.applied_on)],
     ['Last heard', longDay(job.last_heard)],
@@ -234,7 +240,41 @@ function renderNav() {
 
 // ---------- pipeline ----------
 
+// How fresh the data is: the bridge's last sync, or how long it's been quiet.
+function ago(iso) {
+  const mins = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  if (mins < 24 * 60) return `${Math.round(mins / 60)} h ago`;
+  return `on ${shortDay(new Date(iso).toISOString().slice(0, 10))}`;
+}
+
+function renderSync() {
+  const health = data.health;
+  const box = $('#sync-text');
+  if (!health?.last_seen) { box.textContent = 'Waiting for the server’s first check-in.'; return; }
+  const quiet = (Date.now() - Date.parse(health.last_seen)) / 60000 > OFFLINE_MINUTES;
+  box.replaceChildren(...(quiet
+    ? [el('b', { text: 'Server offline' }), ` · last seen ${ago(health.last_seen)}`]
+    : [`Synced ${ago(health.last_sync || health.last_seen)}`, health.message ? ` · ${health.message}` : '']));
+}
+
+let searchAskedAt = 0;
+$('#search-now').addEventListener('click', async () => {
+  if (Date.now() - searchAskedAt < 60000) { toast('Already asked. The server picks it up within a minute.'); return; }
+  searchAskedAt = Date.now();
+  try {
+    const res = await fetch('api/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ command: 'search_now' }) });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `The server said ${res.status}.`);
+    toast('Search requested. New roles appear here as they’re scored.');
+  } catch (err) {
+    searchAskedAt = 0;
+    toast(`Couldn’t ask the server. ${err.message}`);
+  }
+});
+
 function renderPipeline() {
+  renderSync();
   $('#server').replaceChildren(...data.activity.filter(t => t.state !== 'done').map(t =>
     el('li', { class: t.state === 'running' ? null : 'later' }, el('span', { class: 'pulse', 'aria-hidden': 'true' }),
       el('span', {}, el('b', { text: t.title }), t.state === 'running' ? `, since ${clock(t.started)}` : `, next at ${clock(t.started)}`))));
@@ -250,14 +290,15 @@ function renderPipeline() {
     return;
   }
   list.replaceChildren(...prospects.map((job, i) => {
-    const found = isToday(job.found_on) ? null : `found ${daysAway(job.found_on) === -1 ? 'yesterday' : shortDay(job.found_on)}`;
+    const found = isToday(job.found_on) ? null : `Found ${daysAway(job.found_on) === -1 ? 'yesterday' : shortDay(job.found_on)}`;
+    const detail = [found, job.score && `fit ${job.score}`, job.source].filter(Boolean).join(' · ');
     return rise(opens(el('li', { class: 'prospect', 'data-slug': job.slug },
       logo(job),
       el('div', { class: 'prospect__name' },
         el('b', { text: job.company }), isToday(job.found_on) && tag('New'),
         el('span', { text: [job.role, job.location].filter(Boolean).join(' · ') }),
-        found && el('span', { text: found[0].toUpperCase() + found.slice(1) })),
-      el('span', { class: 'prospect__salary', text: job.salary || '' }),
+        detail && el('span', { text: detail[0].toUpperCase() + detail.slice(1) })),
+      el('span', { class: 'prospect__salary', text: job.salary || 'Salary not stated' }),
       el('div', { class: 'prospect__actions' },
         decideButton(job, 'lead', 'Convert to lead', 'btn'),
         decideButton(job, 'passed', 'Discard', 'btn btn--plain'))), job), i);
@@ -281,7 +322,7 @@ function renderLeads() {
       logo(job)),
     el('h2', { text: job.company }),
     el('p', { class: 'product__sub', text: [job.role, job.location].filter(Boolean).join(' · ') }),
-    el('p', { class: 'product__line' }, 'Likely salary', el('b', { text: job.salary || 'Not known' }))), job), i)));
+    el('p', { class: 'product__line' }, 'Salary', el('b', { text: job.salary || 'Not stated' }))), job), i)));
 }
 
 // ---------- applications ----------
@@ -331,18 +372,28 @@ function renderAll() {
   renderApplications();
 }
 
+// Loads the latest, and redraws only when something changed, so a refresh
+// never disturbs what she's looking at.
+let signature = '';
 async function load() {
   try {
-    const res = await fetch('data.json', { cache: 'no-store' });
+    const res = await fetch('api/data', { cache: 'no-store' });
+    if (res.status === 401) { location.href = '/gate'; return; }
     if (!res.ok) throw new Error(res.status);
-    data = await res.json();
+    const next = await res.json();
+    const sig = `${next.revision}|${next.health?.last_seen}`;
+    if (sig === signature) { renderSync(); return; }
+    signature = sig;
+    data = next;
     applyPending();
     renderAll();
   } catch {
-    $('#shelf').textContent = 'Couldn’t load the latest. Try refreshing.';
+    if (!data) $('#shelf').textContent = 'Couldn’t load the latest. Try refreshing.';
   }
 }
 
 window.addEventListener('hashchange', show);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+setInterval(() => { if (!document.hidden && !sheet.open) load(); }, REFRESH_MS);
 show();
 load();

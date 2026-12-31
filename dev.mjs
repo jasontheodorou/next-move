@@ -1,55 +1,77 @@
-// Local preview: serves public/, rebuilds data.json when a data file changes,
-// and answers the site's Convert / Discard / Undo by editing the role file.
+// Local preview: serves public/ and answers the same API the Vercel functions
+// do, but from a folder on disk instead of GitHub. By default that folder is
+// examples/ (made-up roles); point DATA_DIR at a clone of next-move-data to
+// preview real data. The password gate is off here.
 
 import { createServer } from 'node:http';
-import { readFile, writeFile } from 'node:fs/promises';
-import { watch } from 'node:fs';
-import { join, extname, normalize } from 'node:path';
-import { build } from './build.mjs';
+import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
+import { join, extname, normalize, resolve } from 'node:path';
+import { parseRole } from './lib/parse-role.mjs';
 import { setStage, validSlug, londonToday } from './lib/role-file.mjs';
 
 const root = new URL('.', import.meta.url).pathname;
 const pub = join(root, 'public');
+const dataDir = resolve(process.env.DATA_DIR || join(root, 'examples'));
 const port = Number(process.env.PORT) || 3017;
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
-build();
+const readJson = async path => { try { return JSON.parse(await readFile(path, 'utf8')); } catch { return null; } };
+const send = (res, code, body) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); };
 
-let timer;
-for (const path of ['jobs', 'server', 'motivation.md']) {
-  watch(join(root, path), { recursive: true }, () => {
-    clearTimeout(timer);
-    timer = setTimeout(build, 150);
+async function body(req) {
+  let text = '';
+  for await (const chunk of req) text += chunk;
+  try { return JSON.parse(text || '{}'); } catch { return null; }
+}
+
+async function data(res) {
+  const dir = join(dataDir, 'jobs');
+  const names = (await readdir(dir).catch(() => [])).filter(n => n.endsWith('.md'));
+  const jobs = (await Promise.all(names.map(async n => parseRole(await readFile(join(dir, n), 'utf8'), n.replace(/\.md$/, ''))))).filter(Boolean);
+  send(res, 200, {
+    revision: String(Date.now()),
+    jobs,
+    activity: (await readJson(join(dataDir, 'server', 'activity.json'))) || [],
+    health: await readJson(join(dataDir, 'server', 'health.json')),
+    preferences: await readJson(join(dataDir, 'preferences.json')),
   });
 }
 
-// The same job as api/prospect.js on Vercel, but on the files here.
 async function prospect(req, res) {
-  const json = (code, body) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
-  let body = '';
-  for await (const chunk of req) body += chunk;
-  let slug, stage;
-  try { ({ slug, stage } = JSON.parse(body || '{}')); } catch { return json(400, { error: 'That request didn’t make sense.' }); }
-  if (!validSlug(slug)) return json(400, { error: 'Unknown role.' });
-  const file = join(root, 'jobs', `${slug}.md`);
+  const input = await body(req);
+  if (!input) return send(res, 400, { error: 'That request didn’t make sense.' });
+  if (!validSlug(input.slug)) return send(res, 400, { error: 'Unknown role.' });
+  const file = join(dataDir, 'jobs', `${input.slug}.md`);
   try {
-    await writeFile(file, setStage(await readFile(file, 'utf8'), stage, londonToday()));
-    json(200, { ok: true });
+    await writeFile(file, setStage(await readFile(file, 'utf8'), input.stage, londonToday()));
+    send(res, 200, { ok: true });
   } catch (err) {
-    json(err.code === 'ENOENT' ? 404 : 409, { error: err.code === 'ENOENT' ? 'That role isn’t in the repo any more.' : err.message });
+    send(res, err.code === 'ENOENT' ? 404 : 409, { error: err.code === 'ENOENT' ? 'That role isn’t in the repo any more.' : err.message });
   }
+}
+
+async function command(req, res) {
+  const input = await body(req);
+  if (input?.command !== 'search_now') return send(res, 400, { error: 'Unknown command.' });
+  const at = new Date().toISOString();
+  await mkdir(join(dataDir, 'commands'), { recursive: true });
+  await writeFile(join(dataDir, 'commands', `${at.replace(/[:.]/g, '-')}-search-now.json`), `${JSON.stringify({ command: 'search_now', requested_at: at, by: 'dashboard' }, null, 2)}\n`);
+  send(res, 200, { ok: true });
 }
 
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (url.pathname === '/api/data') return data(res);
   if (url.pathname === '/api/prospect' && req.method === 'POST') return prospect(req, res);
-  const file = normalize(join(pub, url.pathname === '/' ? 'index.html' : url.pathname));
+  if (url.pathname === '/api/command' && req.method === 'POST') return command(req, res);
+  const path = url.pathname === '/' ? 'index.html' : url.pathname === '/gate' ? 'gate.html' : url.pathname;
+  const file = normalize(join(pub, path));
   if (!file.startsWith(pub)) { res.writeHead(403).end(); return; }
   try {
-    const body = await readFile(file);
+    const content = await readFile(file);
     res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
-    res.end(body);
+    res.end(content);
   } catch {
     res.writeHead(404).end('Not found');
   }
-}).listen(port, () => console.log(`http://localhost:${port}`));
+}).listen(port, () => console.log(`http://localhost:${port}  (data: ${dataDir})`));

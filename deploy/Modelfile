@@ -1,0 +1,7 @@
+# The model JobOps scores with: Qwen3 8B, with a context long enough for a
+# full job advert plus JobOps' answer format, and low temperature so the same
+# advert gets the same score. Rebuild with:
+#   ollama create nextmove-qwen3 -f deploy/Modelfile
+FROM qwen3:8b
+PARAMETER num_ctx 8192
+PARAMETER temperature 0.1

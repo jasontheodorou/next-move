@@ -1,10 +1,13 @@
 {
-  "name": "bosola-job-search",
-  "version": "0.1.0",
+  "name": "next-move",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
+  "engines": { "node": ">=22" },
   "scripts": {
     "dev": "node dev.mjs",
-    "build": "node build.mjs"
+    "test": "node --test backend/test/*.test.mjs",
+    "gate-hash": "node scripts/gate-hash.mjs",
+    "bridge": "node backend/main.mjs"
   }
 }

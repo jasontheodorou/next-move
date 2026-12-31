@@ -216,6 +216,9 @@ button { font: inherit; color: inherit; }
 
 /* ---------- prospects ---------- */
 
+.sync { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin: 0 0 18px; color: var(--soft); }
+.sync b { color: var(--ink); font-weight: 600; }
+.sync__search { padding: 0; border: 0; background: none; cursor: pointer; }
 .server { display: grid; gap: 6px; margin: 0 0 32px; padding: 0; list-style: none; color: var(--soft); }
 .server li { display: flex; align-items: center; gap: 12px; }
 .server b { color: var(--ink); font-weight: 400; }

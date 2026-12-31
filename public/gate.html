@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1A1C1E">
+  <meta name="robots" content="noindex">
+  <title>Next move</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:wght@400..600&display=swap">
+  <!-- Styles live here, not in style.css, because only this page is served before sign-in. -->
+  <style>
+    :root { --bone: #FAF9F7; --hair: #E4E2DD; --ink: #1A1C1E; --soft: #4E5256; --gold: #C9A55A; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      background: var(--bone);
+      color: var(--ink);
+      font-family: 'Instrument Sans', system-ui, sans-serif;
+      font-size: 1rem;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      display: grid;
+      place-items: center;
+      min-height: 48px;
+      background: rgb(26 28 30 / 0.92);
+      color: #FFFFFF;
+      font-family: 'Archivo', 'Arial Black', sans-serif;
+      font-variation-settings: "wdth" 125;
+      font-weight: 900;
+      font-size: 1.375rem;
+      text-transform: uppercase;
+    }
+    main { display: grid; place-items: center; padding: 32px 18px; }
+    form { width: min(380px, 100%); }
+    h1 { margin: 0 0 24px; font-size: clamp(2rem, 6vw, 2.75rem); font-weight: 400; line-height: 1.05; letter-spacing: -0.045em; }
+    label { display: block; margin-bottom: 8px; color: var(--soft); }
+    input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 1px solid var(--hair);
+      border-radius: 2px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font: inherit;
+      font-size: 1.0625rem;
+    }
+    input:focus { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+    button {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 12px;
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      background: var(--ink);
+      color: var(--bone);
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .wrong { margin: 14px 0 0; }
+    .wrong span { padding: 1px 7px 2px; border-radius: 2px; background: var(--gold); color: var(--ink); }
+    .wrong[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <header>Next move</header>
+  <main>
+    <form method="post" action="/api/gate">
+      <h1>Welcome back</h1>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+      <button type="submit">Open</button>
+      <p class="wrong" id="wrong" hidden><span>That password didn’t work. Try again.</span></p>
+    </form>
+  </main>
+  <script>
+    if (new URLSearchParams(location.search).has('wrong')) document.getElementById('wrong').hidden = false;
+  </script>
+</body>
+</html>
