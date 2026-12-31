@@ -45,6 +45,8 @@ Then open http://localhost:3017. It uses the made-up roles in `examples/`. To pr
 
 ## Putting the website online (Vercel)
 
+The quick way: run `scripts/setup.sh` in a Terminal on your Mac. It sets the password, makes the keys, walks you through the two GitHub tokens, configures and deploys Vercel, and prints the ChatGPT connector address and the OpenCode prompt for ai-main. To do it by hand instead:
+
 1. Import this repository in Vercel. It needs no build step.
 2. Add these environment variables:
    - `GATE_HASH`: run `npm run gate-hash -- 'the password'` and paste the result.
