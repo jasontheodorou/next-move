@@ -1,0 +1,459 @@
+/* Next move. Minimal and intentional: bone, ink and hairlines, one accent.
+ *
+ * Touches borrowed from mytopicals.com, each used on purpose:
+ *   1. The slim, dark, see-through header: links left, wordmark centre.
+ *   2. Sans headlines, large and tight.
+ *   3. The small square tag, in gold, kept for one meaning: today, or new.
+ *
+ * Colour carries meaning, so there is almost none of it. Gold means "now".
+ * Company logos sit in greyscale and come into colour on hover.
+ * Reading text is 16px or larger, at 7:1 contrast or better. */
+
+:root {
+  --bone: #FAF9F7;
+  --paper: #FFFFFF;
+  --stone: #F1F0EC;
+  --hair: #E4E2DD;
+  --ink: #1A1C1E;              /* 16:1 on bone */
+  --soft: #4E5256;             /* secondary text: 7.6:1 on bone, 7:1 on stone */
+  --gold: #C9A55A;             /* the accent: "now". Ink text on it at 8.6:1 */
+  --gold-soft: #E6D3A6;
+
+  --display: 'Archivo', 'Arial Black', sans-serif;
+  --sans: 'Instrument Sans', system-ui, sans-serif;
+
+  --wrap: 1200px;
+  --gutter: 32px;
+  --radius: 2px;
+  --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+*:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+
+.view[hidden] { display: none !important; }
+
+.wrap {
+  max-width: calc(var(--wrap) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* ---------- the few shared pieces ---------- */
+
+/* The square tag, Topicals' sticker, in gold. One meaning only: now. */
+.tag {
+  display: inline-block;
+  padding: 1px 7px 2px;
+  border-radius: var(--radius);
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+.link {
+  font-size: 1rem;
+  color: var(--soft);
+  text-decoration: underline;
+  text-decoration-color: var(--hair);
+  text-underline-offset: 5px;
+  transition: color 200ms ease, text-decoration-color 200ms ease;
+}
+.link:hover { color: var(--ink); text-decoration-color: var(--ink); }
+
+.btn {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.btn:hover { background: var(--ink); color: var(--bone); }
+.btn--plain { border-color: transparent; color: var(--soft); }
+.btn--plain:hover { background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
+
+/* Company logos: quiet greyscale, colour on hover. */
+.logo {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  font-family: var(--display);
+  font-variation-settings: "wdth" 112;
+  font-weight: 800;
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+.logo img {
+  width: 52%;
+  height: 52%;
+  object-fit: contain;
+  filter: grayscale(1) contrast(1.05);
+  opacity: 0.8;
+  transition: filter 300ms ease, opacity 300ms ease;
+}
+:is(.prospect, .product, .card):hover .logo img,
+.sheet .logo img { filter: none; opacity: 1; }
+
+/* ---------- nav: Topicals' slim dark bar ---------- */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgb(26 28 30 / 0.82);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  color: #F4F2EE;
+}
+.nav__inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  min-height: 48px;
+  padding: 0 20px;
+}
+
+.tabs { display: flex; gap: 28px; margin: 0; padding: 0; list-style: none; }
+.tabs a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 14px 0;
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: rgb(244 242 238 / 0.8);
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+.tabs a:hover,
+.tabs a[aria-current='page'] { color: #FFFFFF; }
+.tabs a[aria-current='page']::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 9px;
+  height: 1px;
+  background: currentColor;
+}
+/* How many prospects wait: Topicals' little basket count, in gold. */
+.tabs__count {
+  min-width: 20px;
+  margin-left: 8px;
+  padding: 0 5px;
+  border-radius: var(--radius);
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.tabs__count[hidden] { display: none; }
+
+.brand {
+  font-family: var(--display);
+  font-variation-settings: "wdth" 125;
+  font-weight: 900;
+  font-size: 1.375rem;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: #FFFFFF;
+}
+
+
+/* ---------- pages ---------- */
+
+.page { padding-top: 64px; padding-bottom: 96px; }
+
+.page-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+.page-head h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+.page-head__aside { margin: 0; color: var(--soft); white-space: nowrap; }
+.page-head__aside b { color: var(--ink); font-weight: 600; }
+
+/* ---------- prospects ---------- */
+
+.server { display: grid; gap: 6px; margin: 0 0 32px; padding: 0; list-style: none; color: var(--soft); }
+.server li { display: flex; align-items: center; gap: 12px; }
+.server b { color: var(--ink); font-weight: 400; }
+.pulse {
+  flex: none;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--gold);
+  animation: pulse 2.6s ease-in-out infinite;
+}
+.server li.later .pulse { background: var(--hair); animation: none; }
+@keyframes pulse { 50% { opacity: 0.3; } }
+
+.backlog { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+
+.prospect {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 120px auto;
+  align-items: center;
+  gap: 24px;
+  max-height: 220px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--hair);
+  cursor: pointer;
+  transition: opacity 300ms var(--ease), transform 300ms var(--ease), max-height 380ms var(--ease) 80ms, padding 380ms var(--ease) 80ms;
+}
+.prospect .logo { width: 48px; height: 48px; }
+.prospect__name { min-width: 0; }
+.prospect__name b { font-size: 1.125rem; font-weight: 500; line-height: 1.35; }
+.prospect__name .tag { margin-left: 10px; }
+.prospect__name > span:not(.tag) { display: block; color: var(--soft); }
+.prospect__salary { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.prospect__actions { display: flex; align-items: center; gap: 4px; }
+.prospect:hover .prospect__name b { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--hair); }
+
+.prospect.leaving {
+  opacity: 0;
+  transform: translateX(var(--leave, 32px));
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom-color: transparent;
+  pointer-events: none;
+}
+.prospect.to-bin { --leave: -32px; }
+
+.clear { padding: 96px 0; border-bottom: 1px solid var(--hair); text-align: center; }
+.clear p { margin: 0; }
+.clear__big { font-size: clamp(2.25rem, 4vw, 3.25rem); letter-spacing: -0.045em; line-height: 1.05; }
+.clear__small { margin-top: 10px !important; color: var(--soft); }
+
+/* ---------- leads ---------- */
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 48px 24px;
+}
+.product { display: flex; flex-direction: column; min-width: 0; cursor: pointer; }
+.product__tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 4;
+  border-radius: var(--radius);
+  background: var(--stone);
+  transition: background-color 300ms ease;
+}
+.product:hover .product__tile { background: #ECEAE5; }
+.product__tile .tag { position: absolute; top: 14px; left: 14px; }
+.product__state { position: absolute; top: 14px; left: 16px; color: var(--soft); }
+.product__tile .logo {
+  width: 96px;
+  height: 96px;
+  border-radius: 18px;
+  box-shadow: 0 24px 40px -28px rgb(26 28 30 / 0.4);
+  font-size: 1.5rem;
+  transition: transform 500ms var(--ease);
+}
+.product:hover .product__tile .logo { transform: translateY(-3px); }
+.product h2 { margin: 18px 0 0; font-size: 1.125rem; font-weight: 500; letter-spacing: -0.015em; line-height: 1.3; }
+.product__sub { margin: 2px 0 0; color: var(--soft); }
+/* Topicals' label-left, value-right bar, as a hairline line. */
+.product__line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hair);
+  color: var(--soft);
+}
+.product__line b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* ---------- applications ---------- */
+
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.lane h2 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.lane__count { color: var(--soft); font-weight: 400; font-variant-numeric: tabular-nums; }
+.lane__cards { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.lane__empty { padding: 8px 0; color: var(--soft); }
+
+.card {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--hair);
+  cursor: pointer;
+  transition: box-shadow 200ms ease;
+}
+.card:hover { box-shadow: 0 0 0 1px var(--ink); }
+.card__body { min-width: 0; }
+.card__name { margin: 0; font-weight: 500; line-height: 1.35; }
+.card__role { margin: 0; color: var(--soft); line-height: 1.4; }
+.card__next { margin: 12px 0 0; line-height: 1.45; }
+.card__next .tag { margin-right: 6px; }
+.card__when { color: var(--soft); }
+
+/* ---------- sheet ---------- */
+
+.sheet {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 48px);
+  padding: 36px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--bone);
+  color: var(--ink);
+  box-shadow: 0 40px 100px -40px rgb(26 28 30 / 0.5);
+}
+.sheet::backdrop { background: rgb(26 28 30 / 0.32); backdrop-filter: blur(4px); }
+.sheet[open] { animation: sheet-in 300ms var(--ease); }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(8px); } }
+.sheet__close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.sheet__close:hover { background: var(--stone); }
+.sheet__head { display: flex; align-items: center; gap: 18px; padding-right: 40px; }
+.sheet__head .logo { width: 56px; height: 56px; }
+.sheet__company { margin: 0; color: var(--soft); }
+.sheet__title { margin: 2px 0 0; font-size: 1.75rem; font-weight: 400; line-height: 1.12; letter-spacing: -0.035em; }
+.sheet__next { margin: 28px 0 0; padding: 14px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
+.sheet__next[hidden] { display: none; }
+.sheet__next .tag { margin-right: 8px; }
+.sheet__next span { color: var(--soft); }
+
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 28px; margin: 28px 0 0; }
+.facts .wide { grid-column: 1 / -1; }
+.facts dt { color: var(--soft); }
+.facts dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+
+.sheet__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 32px; }
+.sheet__actions:empty { display: none; }
+.sheet__actions .link { margin-left: auto; }
+
+/* ---------- toast ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: calc(100vw - 24px);
+  padding: 12px 18px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--bone);
+  transform: translateX(-50%);
+  animation: toast-in 300ms var(--ease);
+}
+.toast[hidden] { display: none; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+.toast__undo {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bone);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* ---------- arrival ---------- */
+
+.rise { animation: rise 700ms var(--ease) both; animation-delay: calc(var(--i, 0) * 50ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- smaller screens ---------- */
+
+@media (max-width: 1080px) {
+  .tabs { gap: 20px; }
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; }
+  .prospect { grid-template-columns: 48px minmax(0, 1fr) auto; }
+  .prospect__actions { grid-column: 2 / -1; }
+}
+
+@media (max-width: 760px) {
+  :root { --gutter: 18px; }
+  .nav__inner { grid-template-columns: 1fr auto; gap: 0 16px; padding: 10px 16px 0; }
+  .brand { grid-row: 1; grid-column: 1; justify-self: start; font-size: 1.125rem; }
+  .nav nav { grid-row: 2; grid-column: 1 / -1; overflow-x: auto; scrollbar-width: none; }
+  .nav nav::-webkit-scrollbar { display: none; }
+  .tabs { gap: 20px; width: max-content; }
+  .page { padding-top: 40px; }
+  .page-head { flex-direction: column; gap: 8px; margin-bottom: 28px; }
+  .board { grid-template-columns: 1fr; }
+  .prospect { grid-template-columns: 40px minmax(0, 1fr); gap: 16px; }
+  .prospect .logo { width: 40px; height: 40px; }
+  .prospect__salary { grid-column: 2; }
+  .prospect__actions { grid-column: 2; }
+  .sheet { padding: 26px; }
+  .facts { grid-template-columns: 1fr; }
+}

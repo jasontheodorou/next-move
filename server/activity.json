@@ -1,0 +1,5 @@
+[
+  { "title": "Searching LinkedIn for marketing manager roles", "state": "running", "started": "2026-12-31T09:12:00", "detail": "Hybrid or remote, London and South East, £45k and up." },
+  { "title": "Checking company career pages on the watch list", "state": "running", "started": "2026-12-31T09:40:00", "detail": "14 companies. Looks for new marketing and brand roles." },
+  { "title": "Scanning Indeed for CRM and lifecycle roles", "state": "queued", "started": "2026-12-31T10:30:00", "detail": "Runs every 3 hours." }
+]

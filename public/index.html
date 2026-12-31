@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1A1C1E">
+  <meta name="robots" content="noindex">
+  <title>Next move</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:wght@400..600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Topicals' header: a slim, dark, see-through bar. Links left, wordmark centre. -->
+  <header class="nav" id="nav">
+    <div class="nav__inner">
+      <nav aria-label="Sections">
+        <ul class="tabs" id="tabs">
+          <li><a href="#leads" data-tab="leads">Leads</a></li>
+          <li><a href="#applications" data-tab="applications">Applications</a></li>
+          <li><a href="#pipeline" data-tab="pipeline">Pipeline<span class="tabs__count" id="pipeline-badge" hidden></span></a></li>
+        </ul>
+      </nav>
+      <a class="brand" href="#leads" aria-label="Next move, leads">Next move</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Home: a kind line, the one next step, two short lists. -->
+    <!-- Pipeline: what the server found, one backlog to prune. Convert to lead, or discard. -->
+    <section class="view" id="view-pipeline" hidden>
+      <div class="wrap page">
+        <div class="page-head">
+          <h1>What the server found</h1>
+          <p class="page-head__aside" id="pipeline-count"></p>
+        </div>
+        <ul class="server" id="server" aria-label="What the server is doing"></ul>
+        <ul class="backlog" id="backlog"></ul>
+      </div>
+    </section>
+
+    <!-- Leads: the vetted roles worth applying for. -->
+    <section class="view" id="view-leads" hidden>
+      <div class="wrap page">
+        <div class="page-head">
+          <h1>Active leads</h1>
+        </div>
+        <div class="shelf" id="shelf"></div>
+      </div>
+    </section>
+
+    <!-- Applications: live conversations, by how far along they are. -->
+    <section class="view" id="view-applications" hidden>
+      <div class="wrap page">
+        <div class="page-head">
+          <h1>Who you&rsquo;re talking to</h1>
+        </div>
+        <div class="board" id="board">
+          <section class="lane" data-lane="applied" aria-labelledby="lane-applied">
+            <h2 id="lane-applied">Applied <span class="lane__count"></span></h2>
+            <ul class="lane__cards"></ul>
+          </section>
+          <section class="lane" data-lane="talking" aria-labelledby="lane-talking">
+            <h2 id="lane-talking">Talking <span class="lane__count"></span></h2>
+            <ul class="lane__cards"></ul>
+          </section>
+          <section class="lane" data-lane="interviewing" aria-labelledby="lane-interviewing">
+            <h2 id="lane-interviewing">Interviewing <span class="lane__count"></span></h2>
+            <ul class="lane__cards"></ul>
+          </section>
+          <section class="lane" data-lane="offer" aria-labelledby="lane-offer">
+            <h2 id="lane-offer">Offer <span class="lane__count"></span></h2>
+            <ul class="lane__cards"></ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- Details for any role, opened from any card or row. -->
+    <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+      <button type="button" class="sheet__close" id="sheet-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none"
+             stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="sheet__head">
+        <span id="sheet-logo"></span>
+        <div>
+          <p class="sheet__company" id="sheet-company"></p>
+          <h2 class="sheet__title" id="sheet-title"></h2>
+        </div>
+      </div>
+      <p class="sheet__next" id="sheet-next" hidden></p>
+      <dl class="facts" id="sheet-facts"></dl>
+      <div class="sheet__actions" id="sheet-actions"></div>
+    </dialog>
+
+    <!-- After Convert or Discard: a few seconds to change your mind. -->
+    <div class="toast" id="toast" role="status" hidden>
+      <span id="toast-text"></span>
+      <button type="button" class="toast__undo" id="toast-undo">Undo</button>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
